@@ -27,7 +27,7 @@ let preset = "Carrozzeria Hall", track = null, info = null, analysisTimer = 0, e
 async function api(url, options = {}) {
   const res = await fetch(url, { method: "POST", ...options, headers: { "X-Studio": "1", ...(options.headers || {}) } });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Программа не ответила. Перезапустите run.bat.");
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Программа не ответила. Перезапустите программу.");
   return data;
 }
 const json = (body) => ({ body: JSON.stringify(body), headers: { "Content-Type": "application/json" } });
@@ -65,7 +65,16 @@ function makeKnob(key, label, format) {
   const drop = () => { start = null; };
   el.addEventListener("pointerup", drop); el.addEventListener("pointercancel", drop);
   el.addEventListener("dblclick", () => change((sound(preset) || config.presets["Carrozzeria Hall"])[key]));
-  el.addEventListener("wheel", (e) => { e.preventDefault(); const big = Math.max(step, Math.round((max - min) / 60 / step) * step); change(params[key] + (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? step : big)); }, { passive: false });
+  let turned = 0;
+  el.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    // на Mac Shift делает прокрутку боковой, а «естественное» направление переворачивает её
+    const d = (e.deltaY || e.deltaX) * (e.webkitDirectionInvertedFromDevice ? -1 : 1);
+    turned = turned * d < 0 ? d : turned + d;
+    if (Math.abs(turned) < 20) return; // тачпад шлёт десятки мелких движений: копим их до одного шага
+    const big = Math.max(step, Math.round((max - min) / 60 / step) * step);
+    change(params[key] + (turned < 0 ? 1 : -1) * (e.shiftKey ? step : big)); turned = 0;
+  }, { passive: false });
   el.addEventListener("keydown", (e) => {
     const big = Math.max(step, (max - min) / 10);
     const go = { ArrowUp: step, ArrowRight: step, ArrowDown: -step, ArrowLeft: -step, PageUp: big, PageDown: -big }[e.key];
@@ -261,7 +270,7 @@ function updateMatch() {
 }
 
 /* ---------- загрузка и транспорт ---------- */
-// В отдельном окне программы файл выбирает сама Windows, в браузере — страница
+// В отдельном окне программы файл выбирает сама система, в браузере — страница
 const desktop = () => (window.pywebview && window.pywebview.api && window.pywebview.api.pick_audio ? window.pywebview.api : null);
 async function ask(call) {
   const { result, error } = await call;

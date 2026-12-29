@@ -87,8 +87,9 @@
 | [`dsp`](dsp) | обработка звука: NumPy, SciPy, Pedalboard |
 | [`audio_io`](audio_io) | чтение, запись, теги, звук из видео |
 | [`ui`](ui) | локальный сервер FastAPI, окно pywebview и страница с Web Audio |
+| [`system`](system) | всё, что зависит от системы: Windows и macOS |
 | [`tests`](tests) | тесты, в том числе сверка звука в окне и в готовом файле |
-| [`setup`](setup) | сборка exe и установщика: PyInstaller, Inno Setup |
+| [`setup`](setup) | сборка: exe и установщик для Windows, .app и .dmg для Mac |
 
 Для запуска из исходников нужен [Python](https://www.python.org/downloads/) 3.11 или новее. `run.bat` сам поставит библиотеки и откроет программу, готовые файлы попадут в папку `output`. В браузере вместо отдельного окна:
 
@@ -107,6 +108,8 @@ powershell -ExecutionPolicy Bypass -File .\run.ps1 --browser
 ```powershell
 powershell -ExecutionPolicy Bypass -File setup\build.ps1
 ```
+
+Сборка для Mac с чипом M готовится и на Mac ещё не проверена: [`setup/MAC.md`](setup/MAC.md).
 
 FFmpeg не обязателен: MP3 пишет встроенный LAME. Если FFmpeg есть в системе, программа возьмёт его. Свой импульс зала (WAV) добавляется кнопкой «Свой WAV».
 

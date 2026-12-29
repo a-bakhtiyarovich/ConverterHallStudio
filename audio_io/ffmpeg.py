@@ -7,7 +7,9 @@ import subprocess
 from functools import lru_cache
 from pathlib import Path
 
-INSTALL_COMMAND = "winget install --id Gyan.FFmpeg --exact"
+import system
+
+INSTALL_COMMAND = system.FFMPEG_INSTALL
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
@@ -19,12 +21,7 @@ def _candidates() -> list[Path]:
     on_path = shutil.which("ffmpeg")
     if on_path:
         found.append(Path(on_path))
-    # winget кладёт ссылку сюда, но уже открытые окна ещё не видят новый PATH
-    local = os.environ.get("LOCALAPPDATA")
-    if local:
-        root = Path(local) / "Microsoft" / "WinGet"
-        found.append(root / "Links" / "ffmpeg.exe")
-        found += sorted(root.glob("Packages/Gyan.FFmpeg*/ffmpeg-*/bin/ffmpeg.exe"), reverse=True)
+    found += system.ffmpeg_places()
     return found
 
 

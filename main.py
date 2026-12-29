@@ -7,7 +7,6 @@ python main.py --no-open  только сервер (для проверки)
 from __future__ import annotations
 
 import argparse
-import ctypes
 import socket
 import sys
 import threading
@@ -17,6 +16,7 @@ import webbrowser
 import uvicorn
 
 import paths
+import system
 from audio_io import encode, ffmpeg
 from ui.server import create_app
 
@@ -32,10 +32,6 @@ def free_port(preferred: int) -> int:
             except OSError:
                 continue
     raise RuntimeError("Нет свободного порта")
-
-
-def message(text: str) -> None:
-    ctypes.windll.user32.MessageBoxW(None, text, paths.NAME, 0x40040)
 
 
 def main() -> int:
@@ -82,8 +78,9 @@ def main() -> int:
             if not args.no_open:
                 webbrowser.open(url)
             if paths.INSTALLED and not args.no_open:
-                message("Программа открыта в браузере: для своего окна ей нужен компонент Microsoft WebView2.\n\n"
-                        "Когда закончите, нажмите «ОК», и она закроется.")
+                need = "" if system.MAC else ": для своего окна ей нужен компонент Microsoft WebView2"
+                system.message(paths.NAME, f"Программа открыта в браузере{need}.\n\n"
+                               "Когда закончите, нажмите «ОК», и она закроется.")
                 return 0
             print("Чтобы закрыть программу, закройте это окно.")
             while worker.is_alive():

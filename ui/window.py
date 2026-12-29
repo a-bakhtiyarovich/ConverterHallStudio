@@ -1,12 +1,11 @@
 """Отдельное окно программы и системные окна выбора файла.
 
 Окно выбора, которое показывает сам WebView2 по <input type="file">, на некоторых
-ПК сразу закрывается. Поэтому в отдельном окне файл выбирается средствами Windows,
+ПК сразу закрывается. Поэтому в отдельном окне файл выбирается средствами системы,
 а страница получает готовый результат через window.pywebview.api.
 """
 from __future__ import annotations
 
-import ctypes
 import os
 import traceback
 from pathlib import Path
@@ -15,6 +14,7 @@ from typing import Callable
 import webview
 
 import paths
+import system
 from audio_io import ir_library, tags
 from audio_io.decode import AudioError
 
@@ -70,10 +70,7 @@ class Bridge:
 
 def show(studio: Studio, url: str) -> None:
     """Открыть окно; возвращается, когда его закрыли."""
-    from webview.platforms import winforms
-
-    if not winforms.is_chromium:  # иначе pywebview молча взял бы движок Internet Explorer
-        raise RuntimeError("в Windows нет компонента Microsoft WebView2")
+    system.check_window()
     port = os.environ.get("CHS_DEBUG_PORT")  # для проверок: управлять страницей из теста
     if port:
         webview.settings["REMOTE_DEBUGGING_PORT"] = int(port)
@@ -82,10 +79,7 @@ def show(studio: Studio, url: str) -> None:
     bridge._window = webview.create_window(
         paths.NAME, url, js_api=bridge, width=min(WIDTH, screen.width - 20), height=min(HEIGHT, screen.height - 60), min_size=(760, 600), background_color="#0a0b0c"
     )
-    # без своего имени Windows показала бы на панели задач значок Python
-    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("WolfCorp.CarrozzeriaHallStudio")
-    # по этой отметке установщик видит, что программа открыта, и просит её закрыть
-    mark = ctypes.windll.kernel32.CreateMutexW(None, False, "WolfCorp.CarrozzeriaHallStudio") if paths.INSTALLED else None
-    webview.start(icon=str(ICON))
-    if mark:
-        ctypes.windll.kernel32.CloseHandle(mark)
+    if system.MAC:  # Cmd+Q завершает программу сразу, до уборки в main.py
+        bridge._window.events.closing += lambda: studio.close()
+    with system.running(paths.INSTALLED):
+        webview.start(icon=str(ICON) if system.WINDOW_ICON else None)

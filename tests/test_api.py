@@ -14,9 +14,10 @@ import uvicorn
 
 from audio_io import decode, encode
 from main import free_port
+from system import free_memory_gb
 from tests import signals
 from ui.my_presets import MyPresets
-from ui.server import Queue, create_app, free_memory_gb
+from ui.server import Queue, create_app
 from ui.window import Bridge
 
 

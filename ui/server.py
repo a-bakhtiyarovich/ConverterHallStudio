@@ -1,8 +1,6 @@
 """Локальный сервер: отдаёт страницу, звук для предпрослушивания и делает экспорт."""
 from __future__ import annotations
 
-import ctypes
-import os
 import secrets
 import shutil
 import tempfile
@@ -23,6 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import paths
+import system
 from audio_io import decode, encode, export, ffmpeg, ir_library, tags
 from dsp import chain, limiter, loudness, tempo
 from dsp.params import PRESETS, RANGES, Params
@@ -69,15 +68,6 @@ class Track:
         }
 
 
-def free_memory_gb() -> float:
-    """Свободная оперативная память."""
-    status = (ctypes.c_ulonglong * 8)()
-    ctypes.cast(status, ctypes.POINTER(ctypes.c_ulong))[0] = ctypes.sizeof(status)
-    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(status):
-        return 4.0
-    return status[2] / 2**30
-
-
 class Queue:
     """Сколько минут музыки обрабатывать одновременно: длинные записи занимают гигабайты."""
 
@@ -121,7 +111,7 @@ class Studio:
         self.tracks: OrderedDict[str, Track] = OrderedDict()
         self.sources: dict[str, Source] = {}
         self.jobs: dict[str, dict] = {}
-        self.queue = Queue(max(5.0, free_memory_gb() / 2 / GB_PER_MINUTE))
+        self.queue = Queue(max(5.0, system.free_memory_gb() / 2 / GB_PER_MINUTE))
         self.lock = threading.Lock()
 
     def add(self, track: Track) -> None:
@@ -383,7 +373,7 @@ def create_app(output: Path = OUTPUT, my_presets: Path | None = None) -> FastAPI
     @app.post("/api/open-output")
     def open_output():
         studio.output.mkdir(parents=True, exist_ok=True)
-        os.startfile(studio.output)
+        system.open_folder(studio.output)
         return {"ok": True}
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
