@@ -7,6 +7,7 @@ python main.py --no-open  только сервер (для проверки)
 from __future__ import annotations
 
 import argparse
+import ctypes
 import socket
 import sys
 import threading
@@ -15,6 +16,7 @@ import webbrowser
 
 import uvicorn
 
+import paths
 from audio_io import encode, ffmpeg
 from ui.server import create_app
 
@@ -32,11 +34,18 @@ def free_port(preferred: int) -> int:
     raise RuntimeError("Нет свободного порта")
 
 
+def message(text: str) -> None:
+    ctypes.windll.user32.MessageBoxW(None, text, paths.NAME, 0x40040)
+
+
 def main() -> int:
+    if paths.INSTALLED:  # у программы без чёрного окна сообщения идут в файл
+        paths.DATA.mkdir(parents=True, exist_ok=True)
+        sys.stdout = sys.stderr = open(paths.DATA / "log.txt", "w", encoding="utf-8", buffering=1)
     for stream in (sys.stdout, sys.stderr):
         if stream is not None:
             stream.reconfigure(encoding="utf-8", errors="replace")
-    parser = argparse.ArgumentParser(description="Carrozzeria Hall Studio")
+    parser = argparse.ArgumentParser(description=paths.NAME)
     parser.add_argument("--browser", action="store_true", help="открыть в браузере вместо отдельного окна")
     parser.add_argument("--no-open", action="store_true", help="только запустить сервер")
     parser.add_argument("--port", type=int, default=PORT)
@@ -54,7 +63,7 @@ def main() -> int:
             return 1
         time.sleep(0.05)
 
-    print("Carrozzeria Hall Studio:", url)
+    print(paths.NAME, paths.VERSION, url)
     print("MP3 пишет:", encode.encoder_name())
     if ffmpeg.find() is None:
         print("FFmpeg не найден — это не мешает. Поставить при желании:", ffmpeg.INSTALL_COMMAND)
@@ -72,6 +81,10 @@ def main() -> int:
         if not opened:
             if not args.no_open:
                 webbrowser.open(url)
+            if paths.INSTALLED and not args.no_open:
+                message("Программа открыта в браузере: для своего окна ей нужен компонент Microsoft WebView2.\n\n"
+                        "Когда закончите, нажмите «ОК», и она закроется.")
+                return 0
             print("Чтобы закрыть программу, закройте это окно.")
             while worker.is_alive():
                 worker.join(0.5)

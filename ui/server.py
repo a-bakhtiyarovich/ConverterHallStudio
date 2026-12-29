@@ -22,16 +22,16 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+import paths
 from audio_io import decode, encode, export, ffmpeg, ir_library, tags
 from dsp import chain, limiter, loudness, tempo
 from dsp.params import PRESETS, RANGES, Params
 
 from .my_presets import DRAFT, MAX_NAME, MyPresets
 
-PROJECT = Path(__file__).resolve().parent.parent
 STATIC = Path(__file__).resolve().parent / "static"
-OUTPUT = PROJECT / "output"
-MY_PRESETS = PROJECT / "settings" / "my_presets.json"
+OUTPUT = paths.OUTPUT
+MY_PRESETS = paths.DATA / "settings" / "my_presets.json"
 MAX_UPLOAD = 1024 * 1024 * 1024
 KEEP_TRACKS = 2
 GB_PER_MINUTE = 0.3  # память на минуту песни во время обработки, измерено
@@ -193,7 +193,7 @@ class Studio:
                 job.update(state="error", text=str(error))
             except Exception:
                 traceback.print_exc()
-                job.update(state="error", text="Экспорт не удался. Подробности — в чёрном окне программы.")
+                job.update(state="error", text=f"Экспорт не удался. {paths.DETAILS}")
 
         threading.Thread(target=run, daemon=True).start()
         return job_id
@@ -259,6 +259,7 @@ def create_app(output: Path = OUTPUT, my_presets: Path | None = None) -> FastAPI
             "formats": list(encode.FORMATS),
             "limiter": {"phases": limiter.TP_PHASES.tolist(), "lookahead_ms": limiter.LOOKAHEAD_MS,
                         "hold_ms": limiter.HOLD_MS, "release_db_per_s": limiter.RELEASE_DB_PER_S},
+            "version": paths.VERSION, "updates": paths.UPDATES, "place": paths.PLACE,
             "encoder": encode.encoder_name(),
             "ffmpeg": {"found": ffmpeg.find() is not None, "install": ffmpeg.INSTALL_COMMAND},
             "output": str(studio.output),

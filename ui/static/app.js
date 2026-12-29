@@ -471,6 +471,7 @@ buildControls();
   b.addEventListener("click", () => choosePreset(name));
   $("presets").append(b);
 });
+$("version").textContent = `Версия ${config.version}`; $("updates").href = config.updates; $("exportText").textContent = config.place;
 const FORMAT_TITLES = { V0: "MP3 V0, переменный", FLAC: "FLAC, без потерь" };
 $("format").append(...config.formats.map((f) => new Option(FORMAT_TITLES[f] || `MP3 ${f} kbps`, f)));
 $("format").addEventListener("change", (e) => { $("save").textContent = `Сохранить ${e.target.value === "FLAC" ? "FLAC" : "MP3"}`; playlist.refresh(); });

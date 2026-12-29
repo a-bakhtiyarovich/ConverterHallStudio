@@ -8,11 +8,12 @@ from pathlib import Path
 import numpy as np
 from pedalboard.io import AudioFile
 
+import paths
 from dsp import ir_synth, reverb, tempo
 
 from .decode import AudioError
 
-ROOT = Path(__file__).resolve().parent.parent / "assets" / "ir"
+ROOT = paths.DATA / "assets" / "ir"
 USER = ROOT / "user"
 TITLES = {"concert_hall": "Концертный зал", "arena": "Арена"}
 MAX_SECONDS = 12

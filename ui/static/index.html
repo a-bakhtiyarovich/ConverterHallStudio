@@ -60,12 +60,12 @@
     <label class="field">Качество
       <select id="format"></select></label>
     <label class="check"><input id="tags" type="checkbox" checked>Перенести теги и обложку</label>
-    <div class="result"><progress id="progress" max="1" value="0" hidden></progress><span id="exportText" role="status" aria-live="polite">Готовые файлы попадают в папку output</span></div>
+    <div class="result"><progress id="progress" max="1" value="0" hidden></progress><span id="exportText" role="status" aria-live="polite"></span></div>
     <button id="folder" class="key" type="button">Открыть папку</button>
     <button id="save" class="key main" type="button" disabled>Сохранить MP3</button>
   </section>
 
-  <footer class="maker"><a href="https://wolf-corp.uz" target="_blank" rel="noopener" title="Открыть сайт WolfCorp в браузере">wolf-corp.uz</a></footer>
+  <footer class="maker"><span id="version"></span> <a id="updates" href="https://github.com/a-bakhtiyarovich/ConverterHallStudio/releases/latest" target="_blank" rel="noopener" title="Открыть страницу загрузки в браузере">Обновления на GitHub</a></footer>
 </main>
 <aside id="list" class="list" aria-label="Список песен"></aside>
 </div>

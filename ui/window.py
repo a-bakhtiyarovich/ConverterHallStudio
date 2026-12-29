@@ -7,18 +7,19 @@
 from __future__ import annotations
 
 import ctypes
+import os
 import traceback
 from pathlib import Path
 from typing import Callable
 
 import webview
 
+import paths
 from audio_io import ir_library, tags
 from audio_io.decode import AudioError
 
 from .server import STATIC, Studio
 
-TITLE = "Carrozzeria Hall Studio"
 ICON = STATIC / "brand" / "wolfcorp.ico"
 WIDTH, HEIGHT = 1656, 930  # основная часть и список песен; дальше размер меняет только человек
 AUDIO_TYPES = ("Музыка и видео (*.mp3;*.wav;*.flac;*.mp4;*.mkv)", "Все файлы (*.*)")
@@ -44,7 +45,7 @@ class Bridge:
             return {"error": str(error)}
         except Exception:
             traceback.print_exc()
-            return {"error": "Не удалось открыть файл. Подробности — в чёрном окне программы."}
+            return {"error": f"Не удалось открыть файл. {paths.DETAILS}"}
 
     def _describe(self, path: Path) -> dict:
         # по этой же тройке страница узнаёт перетащенные файлы, чтобы не добавить песню дважды
@@ -69,11 +70,22 @@ class Bridge:
 
 def show(studio: Studio, url: str) -> None:
     """Открыть окно; возвращается, когда его закрыли."""
+    from webview.platforms import winforms
+
+    if not winforms.is_chromium:  # иначе pywebview молча взял бы движок Internet Explorer
+        raise RuntimeError("в Windows нет компонента Microsoft WebView2")
+    port = os.environ.get("CHS_DEBUG_PORT")  # для проверок: управлять страницей из теста
+    if port:
+        webview.settings["REMOTE_DEBUGGING_PORT"] = int(port)
     bridge = Bridge(studio)
     screen = webview.screens[0]
     bridge._window = webview.create_window(
-        TITLE, url, js_api=bridge, width=min(WIDTH, screen.width - 20), height=min(HEIGHT, screen.height - 60), min_size=(760, 600), background_color="#0a0b0c"
+        paths.NAME, url, js_api=bridge, width=min(WIDTH, screen.width - 20), height=min(HEIGHT, screen.height - 60), min_size=(760, 600), background_color="#0a0b0c"
     )
     # без своего имени Windows показала бы на панели задач значок Python
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("WolfCorp.CarrozzeriaHallStudio")
+    # по этой отметке установщик видит, что программа открыта, и просит её закрыть
+    mark = ctypes.windll.kernel32.CreateMutexW(None, False, "WolfCorp.CarrozzeriaHallStudio") if paths.INSTALLED else None
     webview.start(icon=str(ICON))
+    if mark:
+        ctypes.windll.kernel32.CloseHandle(mark)

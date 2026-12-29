@@ -175,9 +175,9 @@ h1 span { border-left: 1px solid #3d4146; padding-left: 16px; }
 }
 
 /* Сайт в правом нижнем углу */
-.maker { margin-top: auto; text-align: right; line-height: 1.2; }
-.maker a { color: var(--ink-soft); text-decoration: none; }
-.maker a:hover, .maker a:focus-visible { color: var(--amber); text-decoration: underline; text-underline-offset: 3px; }
+.maker { margin-top: auto; text-align: right; line-height: 1.2; color: var(--ink-soft); }
+.maker a { margin-left: 8px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink-soft); text-underline-offset: 3px; }
+.maker a:hover, .maker a:focus-visible { color: var(--amber); }
 progress { accent-color: var(--amber); width: 130px; flex: none; }
 .drop { position: fixed; inset: 0; display: grid; place-items: center; background: #020505e6; color: var(--phosphor); font-size: 30px; font-weight: 300; border: 3px solid var(--phosphor); }
 

@@ -6,3 +6,7 @@ __pycache__/
 output/
 settings/
 assets/ir/
+
+# сборка установщика
+build/
+.tools/
