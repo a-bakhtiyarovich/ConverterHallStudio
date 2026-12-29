@@ -13,6 +13,8 @@ from scipy.signal import sosfilt
 # Добротности двух звеньев фильтра Баттерворта 4-го порядка (24 дБ/окт)
 BUTTER4_Q = (0.541196100146197, 1.306562964876377)
 BUTTER2_Q = math.sqrt(0.5)
+# Середина склона ручки «Верх»: голос ниже, тарелки и шипящие выше
+TREBLE_FREQ = 6000.0
 
 
 def _section(b0, b1, b2, a0, a1, a2) -> np.ndarray:
@@ -37,6 +39,21 @@ def lowshelf(sr: float, freq: float, gain_db: float) -> np.ndarray:
         (a + 1) + (a - 1) * cos + k,
         -2 * ((a - 1) + (a + 1) * cos),
         (a + 1) + (a - 1) * cos - k,
+    )
+
+
+def highshelf(sr: float, freq: float, gain_db: float) -> np.ndarray:
+    a = 10 ** (gain_db / 40)
+    w0 = 2 * math.pi * freq / sr
+    cos = math.cos(w0)
+    k = 2 * math.sqrt(a) * (math.sin(w0) / 2 * math.sqrt(2))  # крутизна S = 1
+    return _section(
+        a * ((a + 1) + (a - 1) * cos + k),
+        -2 * a * ((a - 1) + (a + 1) * cos),
+        a * ((a + 1) + (a - 1) * cos - k),
+        (a + 1) - (a - 1) * cos + k,
+        2 * ((a - 1) - (a + 1) * cos),
+        (a + 1) - (a - 1) * cos - k,
     )
 
 

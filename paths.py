@@ -12,7 +12,7 @@ import uuid
 from pathlib import Path
 
 NAME = "Carrozzeria Hall Studio"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 UPDATES = "https://github.com/a-bakhtiyarovich/ConverterHallStudio/releases/latest"
 
 INSTALLED = bool(getattr(sys, "frozen", False))

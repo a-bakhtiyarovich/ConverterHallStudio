@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -19,8 +20,7 @@ SR = 44100
 
 @unittest.skipUnless(shutil.which("node"), "Node.js не установлен")
 class Parity(unittest.TestCase):
-    def compare(self, name):
-        p = PRESETS[name]
+    def compare(self, p):
         x = signals.track(6)
         x = x[:, : x.shape[1] // 128 * 128]
         ir = ir_library.prepared(p.ir_id, SR, p.reverb_decay) if p.reverb_on else None
@@ -30,7 +30,7 @@ class Parity(unittest.TestCase):
             "sr": SR,
             "pre": {"delay": reverb.predelay_samples(SR, p.reverb_predelay), "values": dict(
                 hpf=int(p.hpf_on), hpfFreq=p.hpf_freq, bassFreq=p.bass_freq, bassGain=p.bass_gain if p.bass_on else 0,
-                punchFreq=p.punch_freq, punchGain=p.punch_gain if p.punch_on else 0, punchQ=p.punch_q, send=send, lowcut=p.reverb_lowcut)},
+                punchFreq=p.punch_freq, punchGain=p.punch_gain if p.punch_on else 0, punchQ=p.punch_q, trebleGain=p.treble_gain, send=send, lowcut=p.reverb_lowcut)},
             "post": {"values": dict(widthOn=int(p.width_on), width=p.width / 100, mono=p.mono_below,
                                     gain=p.gain + expected.guard_db, ceiling=p.ceiling), "fade": dict(ab=1, trimA=0, trimB=0)},
             "limiter": dict(phases=limiter.TP_PHASES.tolist(), lookahead_ms=limiter.LOOKAHEAD_MS, hold_ms=limiter.HOLD_MS,
@@ -56,7 +56,12 @@ class Parity(unittest.TestCase):
     def test_presets_match(self):
         for name in PRESETS:
             with self.subTest(name):
-                self.assertLess(self.compare(name), -75)  # тише любого слышимого различия
+                self.assertLess(self.compare(PRESETS[name]), -75)  # тише любого слышимого различия
+
+    def test_treble_matches(self):
+        for gain in (-12, -4, 6):
+            with self.subTest(gain):
+                self.assertLess(self.compare(replace(PRESETS["Carrozzeria Hall"], treble_gain=gain)), -75)
 
 
 if __name__ == "__main__":

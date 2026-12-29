@@ -10,6 +10,7 @@ const GROUPS = [
   { title: "Срез инфраниза", on: "hpf_on", knobs: [["hpf_freq", "Ниже", (v) => `${num(v)} Гц`]] },
   { title: "Бас", on: "bass_on", knobs: [["bass_freq", "Частота", (v) => `${num(v)} Гц`], ["bass_gain", "Подъём", (v) => `${signed(v)} дБ`]] },
   { title: "Удар", on: "punch_on", knobs: [["punch_freq", "Частота", (v) => `${num(v)} Гц`], ["punch_gain", "Подъём", (v) => `${signed(v)} дБ`], ["punch_q", "Узость", (v) => num(v, 1)]] },
+  { title: "Верх", knobs: [["treble_gain", "Высокие", (v) => `${signed(v)} дБ`]] },
   { title: "Стерео", on: "width_on", knobs: [["width", "Ширина", (v) => `${num(v)} %`], ["mono_below", "Бас в центре", (v) => `до ${num(v)} Гц`]] },
   { title: "Зал", on: "reverb_on", extra: "hall", knobs: [["reverb_mix", "Сила", (v) => `${num(v)} %`], ["reverb_decay", "Длина хвоста", (v) => `${num(v)} %`], ["reverb_predelay", "Задержка", (v) => `${num(v)} мс`], ["reverb_lowcut", "Без баса", (v) => `до ${num(v)} Гц`]] },
   { title: "Темп", on: "tempo_on", extra: "tempo", knobs: [["speed", "Скорость", (v) => `${num(v * 100)} %`], ["pitch", "Тон", (v) => `${signed(v)} пт`]] },

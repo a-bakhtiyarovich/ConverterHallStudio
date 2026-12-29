@@ -3,6 +3,7 @@
 
 const BLOCK = 128;
 const BUTTER4 = [0.541196100146197, 1.306562964876377];
+const TREBLE_FREQ = 6000; // как в dsp/filters.py
 
 function highpass(sr, f, q = Math.SQRT1_2) {
   const w = (2 * Math.PI * f) / sr, c = Math.cos(w), al = Math.sin(w) / (2 * q), a0 = 1 + al;
@@ -14,6 +15,13 @@ function lowshelf(sr, f, db) {
   const a0 = A + 1 + (A - 1) * c + k;
   return [(A * (A + 1 - (A - 1) * c + k)) / a0, (2 * A * (A - 1 - (A + 1) * c)) / a0,
     (A * (A + 1 - (A - 1) * c - k)) / a0, (-2 * (A - 1 + (A + 1) * c)) / a0, (A + 1 + (A - 1) * c - k) / a0];
+}
+function highshelf(sr, f, db) {
+  const A = 10 ** (db / 40), w = (2 * Math.PI * f) / sr, c = Math.cos(w);
+  const k = 2 * Math.sqrt(A) * ((Math.sin(w) / 2) * Math.SQRT2);
+  const a0 = A + 1 - (A - 1) * c + k;
+  return [(A * (A + 1 + (A - 1) * c + k)) / a0, (-2 * A * (A - 1 + (A + 1) * c)) / a0,
+    (A * (A + 1 + (A - 1) * c - k)) / a0, (2 * (A - 1 - (A + 1) * c)) / a0, (A + 1 - (A - 1) * c - k) / a0];
 }
 function peaking(sr, f, db, q) {
   const A = 10 ** (db / 40), w = (2 * Math.PI * f) / sr, c = Math.cos(w), al = Math.sin(w) / (2 * q), a0 = 1 + al / A;
@@ -46,13 +54,13 @@ class Smooth {
   }
 }
 
-// Срез инфраниза → бас → удар. Выход 0 — сухой звук, выход 1 — посыл в зал.
+// Срез инфраниза → бас → удар → верх. Выход 0 — сухой звук, выход 1 — посыл в зал.
 class PreProcessor extends AudioWorkletProcessor {
   constructor() {
     super();
-    this.s = new Smooth({ hpf: 0, hpfFreq: 25, bassFreq: 70, bassGain: 0, punchFreq: 60, punchGain: 0, punchQ: 1, send: 0, lowcut: 200 }, sampleRate);
+    this.s = new Smooth({ hpf: 0, hpfFreq: 25, bassFreq: 70, bassGain: 0, punchFreq: 60, punchGain: 0, punchQ: 1, trebleGain: 0, send: 0, lowcut: 200 }, sampleRate);
     this.hp = [new Biquad(), new Biquad()];
-    this.shelf = new Biquad(); this.punch = new Biquad();
+    this.shelf = new Biquad(); this.punch = new Biquad(); this.treble = new Biquad();
     this.cut = [new Biquad(), new Biquad()];
     this.line = [new Float32Array(16384), new Float32Array(16384)];
     this.pos = 0; this.delay = 0;
@@ -64,6 +72,7 @@ class PreProcessor extends AudioWorkletProcessor {
     BUTTER4.forEach((q, i) => { this.hp[i].k = highpass(sr, v.hpfFreq, q); this.cut[i].k = highpass(sr, v.lowcut, q); });
     this.shelf.k = lowshelf(sr, v.bassFreq, v.bassGain);
     this.punch.k = peaking(sr, v.punchFreq, v.punchGain, v.punchQ);
+    this.treble.k = highshelf(sr, TREBLE_FREQ, v.trebleGain);
   }
   process(inputs, outputs) {
     if (this.s.step()) this.update();
@@ -75,7 +84,7 @@ class PreProcessor extends AudioWorkletProcessor {
         const raw = x ? x[i] : 0;
         const cleaned = this.hp[1].run(ch, this.hp[0].run(ch, raw));
         let y = raw + v.hpf * (cleaned - raw);
-        y = this.punch.run(ch, this.shelf.run(ch, y));
+        y = this.treble.run(ch, this.punch.run(ch, this.shelf.run(ch, y)));
         dry[ch][i] = y;
         const at = (this.pos + i) & mask;
         line[at] = this.cut[1].run(ch, this.cut[0].run(ch, y));

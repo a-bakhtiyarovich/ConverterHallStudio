@@ -54,7 +54,7 @@ Name: desktop; Description: Ярлык на рабочем столе
 Type: filesandordirs; Name: {app}\hall-studio-components
 
 [Files]
-Source: ..\build\app\{#Name}\*; DestDir: {app}; Flags: recursesubdirs ignoreversion
+Source: ..\build\{#Version}\{#Name}\*; DestDir: {app}; Flags: recursesubdirs ignoreversion
 Source: ..\LICENSE; DestDir: {app}; DestName: Лицензия.txt; Flags: ignoreversion
 Source: ..\build\licenses.txt; DestDir: {app}; DestName: Лицензии компонентов.txt; Flags: ignoreversion
 

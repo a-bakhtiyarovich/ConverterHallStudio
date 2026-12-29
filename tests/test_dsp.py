@@ -32,6 +32,14 @@ class Filters(unittest.TestCase):
         self.assertAlmostEqual(level_db(filters.apply(signals.sine(20, 3), shelf), 20)[0] - level_db(signals.sine(20, 3), 20)[0], 9, delta=0.3)
         self.assertAlmostEqual(level_db(filters.apply(signals.sine(2000, 3), shelf), 2000)[0] - level_db(signals.sine(2000, 3), 2000)[0], 0, delta=0.05)
 
+    def test_treble_leaves_voice_and_bass_alone(self):
+        shelf = [filters.highshelf(SR, filters.TREBLE_FREQ, -6)]
+        change = lambda f: level_db(filters.apply(signals.sine(f, 3), shelf), f)[0] - level_db(signals.sine(f, 3), f)[0]
+        self.assertAlmostEqual(change(60), 0, delta=0.05)
+        self.assertAlmostEqual(change(1000), 0, delta=0.1)
+        self.assertAlmostEqual(change(6000), -3, delta=0.05)
+        self.assertAlmostEqual(change(14000), -6, delta=0.3)
+
     def test_punch_band_peaks_at_its_frequency(self):
         punch = [filters.peaking(SR, 60, 5, 1.0)]
         self.assertAlmostEqual(level_db(filters.apply(signals.sine(60, 3), punch), 60)[0] - level_db(signals.sine(60, 3), 60)[0], 5, delta=0.05)

@@ -17,8 +17,9 @@ function Step($title, [scriptblock]$work) {
     if ($LASTEXITCODE -ne 0) { Write-Host 'Не получилось, текст ошибки выше.'; exit 1 }
 }
 $version = & $python -c 'import paths; print(paths.VERSION)'
+# у каждой версии своя папка: прежняя может быть открыта, и Windows не даст её заменить
 Step 'Библиотеки' { & $python -m pip install --disable-pip-version-check -q -r requirements.txt -r setup\requirements.txt }
-Step 'Программа' { & $python -m PyInstaller setup\hall_studio.spec --noconfirm --distpath build\app --workpath build\work --log-level ERROR }
+Step 'Программа' { & $python -m PyInstaller setup\hall_studio.spec --noconfirm --distpath "build\$version" --workpath build\work --log-level ERROR }
 Step 'Лицензии' { & $python setup\licenses.py build\licenses.txt }
 Step 'Установщик' { & $inno /Qp "/DVersion=$version" setup\installer.iss }
 Get-Item "build\CarrozzeriaHallStudio-Setup-$version.exe" | ForEach-Object { '{0}, {1:N1} МБ' -f $_.FullName, ($_.Length / 1MB) }

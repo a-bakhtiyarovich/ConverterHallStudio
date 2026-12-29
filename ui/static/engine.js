@@ -72,7 +72,7 @@ export class Engine {
     if (!this.ctx) return;
     this.pre.port.postMessage({ snap, delay: Math.round((p.reverb_predelay * this.ctx.sampleRate) / 1000), values: {
       hpf: p.hpf_on ? 1 : 0, hpfFreq: p.hpf_freq, bassFreq: p.bass_freq, bassGain: p.bass_on ? p.bass_gain : 0,
-      punchFreq: p.punch_freq, punchGain: p.punch_on ? p.punch_gain : 0, punchQ: p.punch_q,
+      punchFreq: p.punch_freq, punchGain: p.punch_on ? p.punch_gain : 0, punchQ: p.punch_q, trebleGain: p.treble_gain,
       send: p.reverb_on ? p.reverb_mix / 100 : 0, lowcut: p.reverb_lowcut } });
     this.sendLevel(snap);
     if (this.playKey() !== before) this.retime(before);

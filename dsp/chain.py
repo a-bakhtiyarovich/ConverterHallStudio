@@ -31,6 +31,8 @@ def _pre_sections(sr: int, p: Params) -> list[np.ndarray]:
         sections.append(filters.lowshelf(sr, p.bass_freq, p.bass_gain))
     if p.punch_on and p.punch_gain:
         sections.append(filters.peaking(sr, p.punch_freq, p.punch_gain, p.punch_q))
+    if p.treble_gain:
+        sections.append(filters.highshelf(sr, filters.TREBLE_FREQ, p.treble_gain))
     return sections
 
 

@@ -16,6 +16,7 @@ RANGES: dict[str, tuple[float, float, float]] = {
     "punch_freq": (30.0, 250.0, 1.0),
     "punch_gain": (-9.0, 9.0, 0.5),
     "punch_q": (0.5, 4.0, 0.1),
+    "treble_gain": (-12.0, 6.0, 0.5),
     "reverb_mix": (0.0, 150.0, 1.0),  # 100 % — зал по силе равен сухому звуку
     "reverb_decay": (20.0, 100.0, 1.0),
     "reverb_predelay": (0.0, 120.0, 1.0),
@@ -45,6 +46,8 @@ class Params:
     punch_freq: float = 60.0
     punch_gain: float = 0.0
     punch_q: float = 1.0
+
+    treble_gain: float = 0.0
 
     reverb_on: bool = True
     ir_id: str = "concert_hall"
