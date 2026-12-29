@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrozzeria Hall Studio</title>
+<link rel="icon" href="/static/brand/wolfcorp.ico">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="desk">
+<main class="unit">
+  <header class="top">
+    <h1><img src="/static/brand/wolfcorp-logo.svg" alt="WolfCorp"><span>Carrozzeria Hall Studio</span></h1>
+    <label class="volume">Громкость колонок<input id="volume" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+    <button id="open" class="key" type="button">Открыть файлы</button>
+    <input id="file" type="file" accept=".mp3,.wav,.flac,.mp4,.mkv,audio/mpeg" multiple hidden>
+  </header>
+
+  <section class="glass" aria-label="Дисплей">
+    <div class="line">
+      <div class="title"><strong id="name">Перетащите сюда песни</strong><span id="meta">Или видео MP4, MKV: возьму из него звук. Можно сразу много файлов или папку</span></div>
+      <div class="clock" id="clock" aria-hidden="true"></div>
+    </div>
+    <div class="scope">
+      <div class="spectrum empty" id="screen">
+        <canvas id="spectrum" aria-hidden="true"></canvas>
+        <img class="splash" src="/static/brand/wolfcorp-logo.svg" alt="">
+      </div>
+      <div class="meters">
+        <canvas id="meters" aria-hidden="true"></canvas>
+        <div class="lamps">
+          <span id="clip" class="lamp clip" title="Звук упёрся в цифровой потолок">Перегруз</span>
+          <span id="limit" class="lamp" title="Лимитер прижимает самые громкие места">Лимитер</span>
+        </div>
+      </div>
+    </div>
+    <canvas id="wave" tabindex="0" role="slider" aria-label="Позиция в треке" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></canvas>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="transport" aria-label="Прослушивание">
+    <button id="play" class="play" type="button" aria-label="Играть" title="Пробел" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l12-7.5z"/><path class="i-pause" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg>
+    </button>
+    <div class="ab" role="radiogroup" aria-label="Что слушать">
+      <button id="sideA" type="button" role="radio" aria-checked="false" title="Клавиша A">Оригинал</button>
+      <button id="sideB" type="button" role="radio" aria-checked="true" title="Клавиша B">Обработка</button>
+    </div>
+    <label class="check" title="Уравнивает громкость, чтобы сравнивать звук, а не силу. На готовый файл не влияет"><input id="match" type="checkbox" checked>Равная громкость</label>
+    <div class="banks">
+      <div id="presets" class="presets" role="group" aria-label="Готовые настройки"></div>
+      <div id="mine" class="mine" role="group" aria-label="Мои настройки"></div>
+    </div>
+  </section>
+
+  <section id="controls" class="controls" aria-label="Настройки звука"></section>
+
+  <section class="export" aria-label="Сохранение">
+    <label class="field">Качество
+      <select id="format"></select></label>
+    <label class="check"><input id="tags" type="checkbox" checked>Перенести теги и обложку</label>
+    <div class="result"><progress id="progress" max="1" value="0" hidden></progress><span id="exportText" role="status" aria-live="polite">Готовые файлы попадают в папку output</span></div>
+    <button id="folder" class="key" type="button">Открыть папку</button>
+    <button id="save" class="key main" type="button" disabled>Сохранить MP3</button>
+  </section>
+
+  <footer class="maker"><a href="https://wolf-corp.uz" target="_blank" rel="noopener" title="Открыть сайт WolfCorp в браузере">wolf-corp.uz</a></footer>
+</main>
+<aside id="list" class="list" aria-label="Список песен"></aside>
+</div>
+<div id="drop" class="drop" hidden>Отпустите, чтобы открыть</div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

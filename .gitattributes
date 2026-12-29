@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.bat -text
+*.ps1 -text
+*.ico binary
+*.png binary
