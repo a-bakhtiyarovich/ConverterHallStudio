@@ -362,11 +362,14 @@ async function save() {
 /* ---------- дисплей ---------- */
 const css = getComputedStyle(document.documentElement);
 const C = Object.fromEntries(["phosphor", "phosphor-dim", "phosphor-mid", "amber", "red"].map((k) => [k, css.getPropertyValue(`--${k}`).trim()]));
+let unit = 1; // во сколько раз окно крупнее обычного, см. --u в style.css
+const readUnit = () => { unit = parseFloat(css.getPropertyValue("--u")) || 1; };
+readUnit(); addEventListener("resize", readUnit);
 function surface(canvas) {
-  const ratio = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  const ratio = (devicePixelRatio || 1) * unit, w = canvas.clientWidth / unit, h = canvas.clientHeight / unit;
   if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
   const g = canvas.getContext("2d"); g.setTransform(ratio, 0, 0, ratio, 0, 0); g.clearRect(0, 0, w, h);
-  g.font = "13px Bahnschrift, 'Segoe UI', sans-serif";
+  g.font = "13px Bahnschrift, 'DIN Alternate', 'Segoe UI', sans-serif";
   return { g, w, h };
 }
 
@@ -415,11 +418,12 @@ engine.onmeter = (m) => {
   if (m.reduce < -0.3 && engine.ab === "B") meter.limitUntil = now + 250;
 };
 function drawMeters() {
-  const { g, w } = surface($("meters")), left = 20, span = w - left, cells = 32;
+  const { g, w, h } = surface($("meters")), left = 20, span = w - left, cells = 32;
+  const [first, step, scale] = h < 74 ? [1, 21, 52] : [4, 26, 66]; // на маленьком экране полоски ближе
   const at = (db) => Math.min(1, Math.max(0, (db + 36) / 36));
   g.textBaseline = "middle"; g.textAlign = "left";
   ["Л", "П"].forEach((name, i) => {
-    const y = 4 + i * 26, db = 20 * Math.log10(meter.v[i] + 1e-6), hold = 20 * Math.log10(meter.hold[i] + 1e-6);
+    const y = first + i * step, db = 20 * Math.log10(meter.v[i] + 1e-6), hold = 20 * Math.log10(meter.hold[i] + 1e-6);
     g.fillStyle = C["phosphor-mid"]; g.fillText(name, 0, y + 9);
     for (let c = 0; c < cells; c++) {
       const share = (c + 1) / cells, on = share <= at(db) + 1e-3, held = Math.ceil(at(hold) * cells) - 1 === c && hold > -36;
@@ -430,10 +434,10 @@ function drawMeters() {
     meter.v[i] *= 0.86; meter.hold[i] *= 0.992;
   });
   g.fillStyle = C["phosphor-mid"]; g.textAlign = "center";
-  for (const db of [-30, -20, -10]) g.fillText(num(db), left + at(db) * span, 66);
-  g.textAlign = "right"; g.fillText("0", w, 66);
-  g.textAlign = "left"; g.fillText("Лимитер прижимает, дБ", left, 91);
-  for (let c = 0; c < cells; c++) {
+  for (const db of [-30, -20, -10]) g.fillText(num(db), left + at(db) * span, scale);
+  g.textAlign = "right"; g.fillText("0", w, scale);
+  if (h >= 114) { g.textAlign = "left"; g.fillText("Лимитер прижимает, дБ", left, 91); }
+  for (let c = 0; h >= 114 && c < cells; c++) {
     g.fillStyle = engine.ab === "B" && -meter.reduce > (c / cells) * 9 + 0.05 ? C.amber : C["phosphor-dim"];
     g.fillRect(left + (c * span) / cells + 1, 104, span / cells - 2, 10);
   }
