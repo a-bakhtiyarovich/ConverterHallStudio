@@ -75,11 +75,11 @@ def show(studio: Studio, url: str) -> None:
     if port:
         webview.settings["REMOTE_DEBUGGING_PORT"] = int(port)
     bridge = Bridge(studio)
-    screen = webview.screens[0]
+    width, height = system.window_room(webview.screens[0])
     bridge._window = webview.create_window(
-        paths.NAME, url, js_api=bridge, width=min(WIDTH, screen.width - 20), height=min(HEIGHT, screen.height - 60), min_size=(760, 600), background_color="#0a0b0c"
+        paths.NAME, url, js_api=bridge, width=min(WIDTH, width), height=min(HEIGHT, height), min_size=(760, 600), background_color="#0a0b0c"
     )
     if system.MAC:  # Cmd+Q завершает программу сразу, до уборки в main.py
         bridge._window.events.closing += lambda: studio.close()
     with system.running(paths.INSTALLED):
-        webview.start(icon=str(ICON) if system.WINDOW_ICON else None)
+        webview.start(icon=str(ICON) if system.WINDOW_ICON else None, localization=system.WINDOW_WORDS)

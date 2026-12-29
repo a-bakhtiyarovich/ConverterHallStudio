@@ -2,6 +2,7 @@
 import ast
 import unittest
 from pathlib import Path
+from types import SimpleNamespace as Fake
 from unittest import mock
 
 import system
@@ -25,6 +26,7 @@ class SystemTest(unittest.TestCase):
             tree = ast.parse((folder / f"{name}.py").read_text("utf-8"))
             have = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
             have |= {t.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets}
+            have |= {n.target.id for n in tree.body if isinstance(n, ast.AnnAssign)}
             self.assertEqual(set(system.__all__) - {"MAC"} - have, set(), name)
 
     def test_mac_free_memory(self):
@@ -40,6 +42,17 @@ class SystemTest(unittest.TestCase):
         opened, shown = (call.args[0] for call in run.call_args_list)
         self.assertEqual(opened, ["/usr/bin/open", str(Path("Музыка") / 'песни "мои"; ls')])
         self.assertEqual(shown[-2:], ["Заголовок", 'Текст с "кавычками"'])
+
+    def test_mac_window_leaves_room_for_menu_and_dock(self):
+        free = Fake(size=Fake(width=1440.0, height=790.0))
+        kit = Fake(NSScreen=Fake(screens=lambda: [Fake(visibleFrame=lambda: free)]))
+        with mock.patch.dict("sys.modules", AppKit=kit):
+            self.assertEqual(mac.window_room(None), (1420, 758))
+
+    def test_mac_menu_words_are_known_to_pywebview(self):
+        from webview.localization import original_localization
+
+        self.assertEqual({k for k in original_localization if k.startswith("cocoa.")}, set(mac.WINDOW_WORDS))
 
     def test_this_system(self):
         self.assertGreater(system.free_memory_gb(), 0)

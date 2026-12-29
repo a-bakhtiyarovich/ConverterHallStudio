@@ -272,16 +272,21 @@ def create_app(output: Path = OUTPUT, my_presets: Path | None = None) -> FastAPI
 
     async def receive(request: Request, name: str) -> Path:
         """Принять файл со страницы во временную папку."""
-        path, size = studio.temp_path(name), 0
+        stream, path, size = request.stream(), None, 0
         try:
+            path = studio.temp_path(name)
             with open(path, "wb") as fh:
-                async for chunk in request.stream():
+                async for chunk in stream:
                     size += len(chunk)
                     if size > MAX_UPLOAD:
                         raise decode.AudioError("Файл больше 1 ГБ.")
                     fh.write(chunk)
-        except BaseException:
-            path.unlink(missing_ok=True)
+        except BaseException as error:
+            if path:
+                path.unlink(missing_ok=True)
+            if isinstance(error, decode.AudioError):
+                async for _ in stream:  # не дочитать файл — Windows оборвёт связь, и объяснение не дойдёт
+                    pass
             raise
         return path
 

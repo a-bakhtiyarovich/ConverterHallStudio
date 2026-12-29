@@ -9,6 +9,23 @@ from typing import Iterator
 
 FFMPEG_INSTALL = "brew install ffmpeg"
 WINDOW_ICON = False  # значок берётся из самой программы (.app)
+TITLE_BAR = 32
+# меню вверху экрана; к «О программе», «Скрыть» и «Завершить» pywebview сам добавит имя программы
+WINDOW_WORDS = {
+    "cocoa.menu.about": "О программе",
+    "cocoa.menu.services": "Службы",
+    "cocoa.menu.view": "Вид",
+    "cocoa.menu.edit": "Правка",
+    "cocoa.menu.hide": "Скрыть",
+    "cocoa.menu.hideOthers": "Скрыть остальные",
+    "cocoa.menu.showAll": "Показать все",
+    "cocoa.menu.quit": "Завершить",
+    "cocoa.menu.fullscreen": "Во весь экран",
+    "cocoa.menu.cut": "Вырезать",
+    "cocoa.menu.copy": "Копировать",
+    "cocoa.menu.paste": "Вставить",
+    "cocoa.menu.selectAll": "Выбрать все",
+}
 
 
 def music_folder() -> Path:
@@ -48,6 +65,14 @@ def message(title: str, text: str) -> None:
 def ffmpeg_places() -> list[Path]:
     """Программа, открытая из Finder, не видит PATH терминала, поэтому Homebrew проверяем сами."""
     return [Path("/opt/homebrew/bin/ffmpeg"), Path("/usr/local/bin/ffmpeg")]
+
+
+def window_room(screen) -> tuple[int, int]:
+    """Сколько места для окна: без строки меню, Dock и заголовка самого окна."""
+    from AppKit import NSScreen
+
+    free = NSScreen.screens()[0].visibleFrame().size
+    return int(free.width) - 20, int(free.height) - TITLE_BAR
 
 
 def check_window() -> None:

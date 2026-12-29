@@ -11,6 +11,7 @@ from typing import Iterator
 APP_ID = "WolfCorp.CarrozzeriaHallStudio"
 FFMPEG_INSTALL = "winget install --id Gyan.FFmpeg --exact"
 WINDOW_ICON = True  # значок окна задаёт сама программа
+WINDOW_WORDS: dict[str, str] = {}  # своего меню у окна в Windows нет
 
 
 def music_folder() -> Path:
@@ -52,6 +53,11 @@ def ffmpeg_places() -> list[Path]:
     root = Path(local) / "Microsoft" / "WinGet"
     return [root / "Links" / "ffmpeg.exe",
             *sorted(root.glob("Packages/Gyan.FFmpeg*/ffmpeg-*/bin/ffmpeg.exe"), reverse=True)]
+
+
+def window_room(screen) -> tuple[int, int]:
+    """Сколько места на экране для окна: ширина и высота."""
+    return screen.width - 20, screen.height - 60
 
 
 def check_window() -> None:

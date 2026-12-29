@@ -174,6 +174,59 @@ h1 span { border-left: 1px solid #3d4146; padding-left: 16px; }
   .songs { max-height: 320px; }
 }
 
+/* Ноутбук: окно ниже или уже обычного. Плотнее, чтобы «Сохранить» было видно без прокрутки;
+   шкала «Лимитер прижимает» не помещается, остаются лампа и цифры в строке состояния */
+@media (min-width: 1181px) and (max-height: 880px), (min-width: 1181px) and (max-width: 1600px) {
+  .desk { grid-template-columns: minmax(0, 1fr) 300px; }
+  .unit { padding: 7px 18px 6px; gap: 8px; }
+  h1 img { height: 32px; }
+  .key { min-height: 34px; }
+  .glass { padding: 10px 20px 6px; }
+  .title { gap: 1px; }
+  .title strong { font-size: 22px; }
+  .clock { height: 36px; }
+  .scope { margin-top: 7px; }
+  .spectrum { height: 108px; }
+  .splash { height: 96px; }
+  .meters { flex-basis: 220px; }
+  #meters { height: 76px; }
+  .lamp { padding: 2px 0; }
+  #wave { height: 34px; margin-top: 7px; }
+  #status { margin-top: 4px; }
+  .transport { gap: 12px; }
+  .play { width: 48px; height: 48px; }
+  .ab button { min-height: 36px; min-width: 92px; }
+  .banks { gap: 3px; }
+  .presets button { min-height: 40px; padding: 0 8px; }
+  .presets button b { margin-right: 5px; }
+  .mine { min-height: 24px; }
+  .group { padding: 4px 10px 6px; gap: 1px; }
+  .group select { max-width: 170px; }
+  .extra { gap: 8px; }
+  .knobs { gap: 4px; }
+  .knob { width: 86px; }
+  .knob .label { margin: 0 -8px; }
+  .knob svg { width: 62px; height: 57px; margin: 2px auto -4px; }
+  .knob output { font-size: 15px; }
+  .export { gap: 14px; }
+}
+@media (min-width: 1181px) and (max-width: 1400px) {
+  .presets button b { display: none; }
+  .export { gap: 10px; }
+  .export .key { padding: 0 14px; }
+  .export select { max-width: 150px; }
+  .result { min-width: 150px; font-size: 14px; }
+}
+@media (max-height: 740px) and (min-width: 1181px) {
+  .unit { padding-top: 5px; gap: 6px; }
+  .glass { padding: 7px 20px 4px; }
+  .spectrum { height: 100px; }
+  .splash { height: 88px; }
+  .meters { gap: 0; }
+  #wave { height: 28px; margin-top: 5px; }
+  #status { margin-top: 2px; }
+}
+
 /* Сайт в правом нижнем углу */
 .maker { margin-top: auto; text-align: right; line-height: 1.2; color: var(--ink-soft); }
 .maker a { margin-left: 8px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink-soft); text-underline-offset: 3px; }
